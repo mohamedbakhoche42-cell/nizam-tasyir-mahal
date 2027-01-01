@@ -113,6 +113,8 @@ hr { margin: 15px 0; border: 0; border-top: 1px solid #ddd; }
     <h3>📦 إدارة المنتجات</h3>
 
     <input id="productName" placeholder="اسم المنتج">
+    <input id="productBarcode" placeholder="الباركود (اختياري)">
+    <button class="secondary" style="width:100%" onclick="scanCamera(c => document.getElementById('productBarcode').value = c)">📷 مسح الباركود</button>
     <div class="row">
       <input id="productPrice" type="number" min="0" step="any" placeholder="سعر البيع (دج)">
       <input id="productBuyPrice" type="number" min="0" step="any" placeholder="سعر الشراء (اختياري)">
@@ -143,6 +145,8 @@ hr { margin: 15px 0; border: 0; border-top: 1px solid #ddd; }
   <section id="sales" class="panel hidden">
     <h3>💰 تسجيل المبيعات</h3>
 
+    <input id="saleBarcode" placeholder="مرّر الماسح أو اكتب الباركود" onkeydown="if(event.key==='Enter') pickByBarcode(this.value)" onchange="pickByBarcode(this.value)">
+    <button class="secondary" style="width:100%" onclick="scanCamera(pickByBarcode)">📷 مسح بالكاميرا</button>
     <select id="saleProduct"></select>
     <input id="saleQuantity" type="number" min="1" placeholder="الكمية المباعة">
 
@@ -277,7 +281,8 @@ function normalizeProducts() {
     buyPrice: Number(p.buyPrice) || 0,
     quantity: Number(p.quantity) || 0,
     category: p.category || "أخرى",
-    expiry: p.expiry || ""
+    expiry: p.expiry || "",
+    barcode: String(p.barcode || "")
   }));
 }
 
@@ -307,6 +312,7 @@ function showSection(id) {
 }
 
 function clearForm() {
+  document.getElementById("productBarcode").value = "";
   document.getElementById("productName").value = "";
   document.getElementById("productPrice").value = "";
   document.getElementById("productBuyPrice").value = "";
@@ -325,6 +331,11 @@ function saveProduct() {
   const quantity = Number(document.getElementById("productQuantity").value);
   const category = document.getElementById("productCategory").value;
   const expiry = document.getElementById("productExpiry").value;
+  const barcode = document.getElementById("productBarcode").value.trim();
+  if (barcode && db.products.some(p => p.barcode === barcode && p.id !== editingId)) {
+    alert("هذا الباركود مسجل لمنتج آخر.");
+    return;
+  }
 
   if (!name || document.getElementById("productPrice").value === "" ||
       document.getElementById("productQuantity").value === "" ||
@@ -343,11 +354,12 @@ function saveProduct() {
       product.quantity = quantity;
       product.category = category;
       product.expiry = expiry;
+      product.barcode = barcode;
     }
   } else {
     db.products.push({
       id: Date.now().toString() + Math.random().toString(16).slice(2),
-      name, price, buyPrice, quantity, category, expiry
+      name, price, buyPrice, quantity, category, expiry, barcode
     });
   }
 
@@ -408,6 +420,7 @@ function editProduct(id) {
   const p = db.products.find(prod => prod.id === id);
   if (!p) return;
   editingId = id;
+  document.getElementById("productBarcode").value = p.barcode || "";
   document.getElementById("productName").value = p.name;
   document.getElementById("productPrice").value = p.price;
   document.getElementById("productBuyPrice").value = p.buyPrice || "";
@@ -699,6 +712,49 @@ function today() {
 
 function esc(v) {
   return String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+}
+
+/* ================= الماسح ================= */
+function pickByBarcode(code) {
+  code = String(code).trim();
+  if (!code) return;
+  const p = db.products.find(x => x.barcode === code);
+  document.getElementById("saleBarcode").value = "";
+  if (!p) return alert("لا يوجد منتج بهذا الباركود: " + code);
+  document.getElementById("saleProduct").value = p.id;
+  const q = document.getElementById("saleQuantity");
+  if (!q.value) q.value = 1;
+}
+
+async function scanCamera(done) {
+  if (!("BarcodeDetector" in window)) return alert("المسح بالكاميرا غير مدعوم في هذا المتصفح. جرّب Chrome.");
+  let stream;
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column";
+  const video = document.createElement("video");
+  video.style.cssText = "flex:1;min-height:0;width:100%";
+  video.playsInline = true;
+  const close = document.createElement("button");
+  close.textContent = "إغلاق";
+  let open = true;
+  const stop = () => { open = false; if (stream) stream.getTracks().forEach(t => t.stop()); box.remove(); };
+  close.onclick = stop;
+  box.append(video, close);
+  document.body.appendChild(box);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    if (!open) return stop();
+    video.srcObject = stream;
+    await video.play();
+    const detector = new BarcodeDetector();
+    while (open) {
+      const found = await detector.detect(video);
+      if (found.length && open) { stop(); done(found[0].rawValue); return; }
+      await new Promise(r => setTimeout(r, 200));
+    }
+  } catch (e) {
+    if (open) { stop(); alert("تعذّر تشغيل الكاميرا. تأكد من منح الإذن."); }
+  }
 }
 
 loadData();
