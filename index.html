@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b4d">
+<title>نظام تسيير المحلات التجارية</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,Arial,sans-serif}
+body{background:#f1f5f3;color:#263b32}
+header{background:#176b4d;color:white;padding:22px 16px}
+header h2{font-size:21px;margin-bottom:7px}
+header p{font-size:13px}
+.container{max-width:1000px;margin:auto;padding:15px}
+h3.section-title{font-size:18px;margin:20px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat,.panel{background:white;padding:15px;border-radius:12px;border:1px solid #e2eae5}
+.stat span{font-size:12px;color:#64756c}
+.stat h3{margin-top:10px;color:#176b4d;font-size:20px}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px;font-size:14px}
+.menu button{background:white;border:1px solid #e0e8e3;padding:18px 5px;color:#263b32}
+.menu strong{display:block;font-size:24px;margin-bottom:7px}
+.menu button:active{background:#e5f4eb}
+.panel{margin-top:15px}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd8d0;border-radius:8px;font-size:14px;background:white}
+.primary{background:#176b4d;color:white}
+.danger{background:#b93838;color:white}
+.secondary{background:#e5eee8;color:#263b32}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1}
+.product{border:1px solid #e0e8e3;border-radius:10px;padding:12px;margin-top:10px;background:#fff}
+.product h4{margin-bottom:8px;color:#176b4d}
+.product p{font-size:13px;margin:5px 0}
+.product-actions{display:flex;gap:8px;margin-top:10px}
+.product-actions button{flex:1}
+.hidden{display:none}
+.status{background:#e0f2e8;color:#176b4d;padding:13px;border-radius:10px;margin-top:15px;font-size:13px}
+footer{text-align:center;color:#839087;font-size:12px;padding:25px 10px}
+@media(min-width:700px){
+.stats{grid-template-columns:repeat(4,1fr)}
+.menu{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🛒 نظام تسيير المحلات التجارية</h2>
+<p>برنامج إدارة المنتجات والمخزون والمبيعات</p>
+</header>
+
+<main class="container">
+
+<h3 class="section-title">لوحة التحكم</h3>
+
+<div class="stats">
+<div class="stat">
+<span>📦 عدد المنتجات</span>
+<h3 id="totalProducts">0</h3>
+</div>
+<div class="stat">
+<span>📊 مجموع المخزون</span>
+<h3 id="totalStock">0</h3>
+</div>
+<div class="stat">
+<span>⚠️ منتجات نفدت</span>
+<h3 id="outProducts">0</h3>
+</div>
+<div class="stat">
+<span>💰 قيمة المخزون بسعر البيع</span>
+<h3 id="stockValue">0 دج</h3>
+</div>
+</div>
+
+<h3 class="section-title">أقسام البرنامج</h3>
+
+<div class="menu">
+<button onclick="showSection('products')">
+<strong>📦</strong> المنتجات
+</button>
+<button onclick="showSection('sales')">
+<strong>💰</strong> المبيعات
+</button>
+<button onclick="showSection('purchases')">
+<strong>🛒</strong> المشتريات
+</button>
+<button onclick="showSection('inventory')">
+<strong>🏬</strong> المخزون
+</button>
+<button onclick="showSection('expiry')">
+<strong>⏳</strong> الصلاحية
+</button>
+<button onclick="showSection('customers')">
+<strong>👥</strong> الزبائن
+</button>
+<button onclick="showSection('expenses')">
+<strong>💳</strong> المصاريف
+</button>
+<button onclick="showSection('reports')">
+<strong>📈</strong> التقارير
+</button>
+<button onclick="showSection('backup')">
+<strong>💾</strong> النسخ الاحتياطي
+</button>
+</div>
+
+<!-- المنتجات -->
+<section id="products" class="panel hidden">
+<h3>📦 إدارة المنتجات</h3>
+
+<input id="productName" placeholder="اسم المنتج">
+<input id="productPrice" type="number" min="0" placeholder="سعر البيع بالدينار">
+<input id="productQuantity" type="number" min="0" placeholder="الكمية في المخزون">
+
+<select id="productCategory">
+<option value="مواد غذائية">مواد غذائية</option>
+<option value="مشروبات">مشروبات</option>
+<option value="منظفات">منظفات</option>
+<option value="أخرى">أخرى</option>
+</select>
+
+<input id="productExpiry" type="date">
+
+<button class="primary" id="saveProduct" onclick="saveProduct()">إضافة المنتج</button>
+<button class="secondary" onclick="clearForm()">تفريغ الحقول</button>
+
+<hr style="margin:15px 0;border:0;border-top:1px solid #ddd">
+
+<input id="searchProduct" placeholder="🔍 ابحث عن منتج..." oninput="renderProducts()">
+
+<div id="productList"></div>
+</section>
+
+<!-- المخزون -->
+<section id="inventory" class="panel hidden">
+<h3>🏬 المخزون الحالي</h3>
+<div id="inventoryList"></div>
+</section>
+
+<!-- الصلاحية -->
+<section id="expiry" class="panel hidden">
+<h3>⏳ متابعة صلاحية المنتجات</h3>
+<div id="expiryList"></div>
+</section>
+
+<!-- النسخ الاحتياطي -->
+<section id="backup" class="panel hidden">
+<h3>💾 النسخ الاحتياطي للبيانات</h3>
+<p style="font-size:13px;margin:12px 0">
+أنشئ نسخة احتياطية واحفظ الملف في ذاكرة USB لحماية بيانات محلك.
+</p>
+
+<button class="primary" style="width:100%" onclick="exportBackup()">
+إنشاء نسخة احتياطية
+</button>
+
+<hr style="margin:18px 0;border:0;border-top:1px solid #ddd">
+
+<p style="font-size:13px">استعادة البيانات من نسخة محفوظة:</p>
+<input type="file" id="backupFile" accept=".json,application/json">
+<button class="secondary" style="width:100%" onclick="importBackup()">
+استعادة النسخة الاحتياطية
+</button>
+
+<div class="status">
+تنبيه: احتفظ بنسخة احتياطية على ذاكرة USB بانتظام.
+</div>
+</section>
+
+<!-- الأقسام المستقبلية -->
+<section id="sales" class="panel hidden">
+<h3>💰 المبيعات</h3>
+<p>سيتم تطوير تسجيل المبيعات والفواتير في المرحلة القادمة.</p>
+</section>
+
+<section id="purchases" class="panel hidden">
+<h3>🛒 المشتريات</h3>
+<p>سيتم تطوير تسجيل المشتريات والموردين في المرحلة القادمة.</p>
+</section>
+
+<section id="customers" class="panel hidden">
+<h3>👥 الزبائن</h3>
+<p>سيتم تطوير إدارة الزبائن في مرحلة لاحقة.</p>
+</section>
+
+<section id="expenses" class="panel hidden">
+<h3>💳 المصاريف</h3>
+<p>سيتم تطوير تسجيل المصاريف في مرحلة لاحقة.</p>
+</section>
+
+<section id="reports" class="panel hidden">
+<h3>📈 التقارير</h3>
+<p>سيتم تطوير التقارير المالية والإحصائية بعد إضافة المبيعات والمشتريات.</p>
+</section>
+
+<div class="status" id="systemStatus">
+🟢 البرنامج جاهز للعمل محليًا.
+</div>
+
+</main>
+
+<footer>
+© 2027 - نظام تسيير المحلات التجارية
+</footer>
+
+<script>
+const STORAGE_KEY = "shop_manager_products_v1";
+
+let products = [];
+let editingId = null;
+
+function loadData(){
+  try {
+      products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+          if(!Array.isArray(products)) products = [];
+            } catch(e) {
+                products = [];
+                  }
+                    updateDashboard();
+                    }
+
+                    function saveData(){
+                      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+                        updateDashboard();
+                        }
+
+                        function showSection(id){
+                          document.querySelectorAll("main section").forEach(section=>{
+                              section.classList.add("hidden");
+                                });
+
+                                  const section = document.getElementById(id);
+                                    if(section) section.classList.remove("hidden");
+
+                                      if(id === "products") renderProducts();
+                                        if(id === "inventory") renderInventory();
+                                          if(id === "expiry") renderExpiry();
+
+                                            window.scrollTo({top:0,behavior:"smooth"});
+                                            }
+
+                                            function clearForm(){
+                                              document.getElementById("productName").value = "";
+                                                document.getElementById("productPrice").value = "";
+                                                  document.getElementById("productQuantity").value = "";
+                                                    document.getElementById("productCategory").value = "مواد غذائية";
+                                                      document.getElementById("productExpiry").value = "";
+                                                        editingId = null;
+                                                          document.getElementById("saveProduct").textContent = "إضافة المنتج";
+                                                          }
+
+                                                          function saveProduct(){
+                                                            const name = document.getElementById("productName").value.trim();
+                                                              const price = Number(document.getElementById("productPrice").value);
+                                                                const quantity = Number(document.getElementById("productQuantity").value);
+                                                                  const category = document.getElementById("productCategory").value;
+                                                                    const expiry = document.getElementById("productExpiry").value;
+
+                                                                      if(!name || document.getElementById("productPrice").value === "" ||
+                                                                           document.getElementById("productQuantity").value === "" ||
+                                                                                !Number.isFinite(price) || !Number.isFinite(quantity) ||
+                                                                                     price < 0 || quantity < 0){
+                                                                                         alert("يرجى إدخال اسم المنتج والسعر والكمية بشكل صحيح.");
+                                                                                             return;
+                                                                                               }
+
+                                                                                                 if(editingId !== null){
+                                                                                                     const product = products.find(p=>p.id === editingId);
+                                                                                                         if(product){
+                                                                                                               product.name = name;
+                                                                                                                     product.price = price;
+                                                                                                                           product.quantity = quantity;
+                                                                                                                                 product.category = category;
+                                                                                                                                       product.expiry = expiry;
+                                                                                                                                           }
+                                                                                                                                             } else {
+                                                                                                                                                 products.push({
+                                                                                                                                                       id: Date.now().toString() + Math.random().toString(16).slice(2),
+                                                                                                                                                             name,
+                                                                                                                                                                   price,
+                                                                                                                                                                         quantity,
+                                                                                                                                                                               category,
+                                                                                                                                                                                     expiry
+                                                                                                                                                                                         });
+                                                                                                                                                                                           }
+
+                                                                                                                                                                                             saveData();
+                                                                                                                                                                                               clearForm();
+                                                                                                                                                                                                 renderProducts();
+                                                                                                                                                                                                   document.getElementById("systemStatus").textContent =
+                                                                                                                                                                                                       "🟢 تم حفظ بيانات المنتج على الجهاز.";
+                                                                                                                                                                                                       }
+
+                                                                                                                                                                                                       function renderProducts(){
+                                                                                                                                                                                                         const list = document.getElementById("productList");
+                                                                                                                                                                                                           const search = document.getElementById("searchProduct").value.trim().toLowerCase();
+
+                                                                                                                                                                                                             list.innerHTML = "";
+
+                                                                                                                                                                                                               const filtered = products.filter(p=>p.name.toLowerCase().includes(search));
+
+                                                                                                                                                                                                                 if(filtered.length === 0){
+                                                                                                                                                                                                                     list.innerHTML = "<p style='padding:15px;text-align:center'>لا توجد منتجات.</p>";
+                                                                                                                                                                                                                         return;
+                                                                                                                                                                                                                           }
+
+                                                                                                                                                                                                                             filtered.forEach(p=>{
+                                                                                                                                                                                                                                 const item = document.createElement("div");
+                                                                                                                                                                                                                                     item.className = "product";
+
+                                                                                                                                                                                                                                         const title = document.createElement("h4");
+                                                                                                                                                                                                                                             title.textContent = p.name;
+
+                                                                                                                                                                                                                                                 const info = document.createElement("p");
+                                                                                                                                                                                                                                                     info.textContent = "السعر: " + p.price.toLocaleString("ar-DZ") +
+                                                                                                                                                                                                                                                           " دج | الكمية: " + p.quantity;
+
+                                                                                                                                                                                                                                                               const category = document.createElement("p");
+                                                                                                                                                                                                                                                                   category.textContent = "التصنيف: " + p.category;
+
+                                                                                                                                                                                                                                                                       const expiry = document.createElement("p");
+                                                                                                                                                                                                                                                                           expiry.textContent = "تاريخ الصلاحية: " + (p.expiry || "غير محدد");
+
+                                                                                                                                                                                                                                                                               const actions = document.createElement("div");
+                                                                                                                                                                                                                                                                                   actions.className = "product-actions";
+
+                                                                                                                                                                                                                                                                                       const edit = document.createElement("button");
+                                                                                                                                                                                                                                                                                           edit.className = "secondary";
+                                                                                                                                                                                                                                                                                               edit.textContent = "تعديل";
+                                                                                                                                                                                                                                                                                                   edit.onclick = ()=>editProduct(p.id);
+
+                                                                                                                                                                                                                                                                                                       const remove = document.createElement("button");
+                                                                                                                                                                                                                                                                                                           remove.className = "danger";
+                                                                                                                                                                                                                                                                                                               remove.textContent = "حذف";
+                                                                                                                                                                                                                                                                                                                   remove.onclick = ()=>deleteProduct(p.id);
+
+                                                                                                                                                                                                                                                                                                                       actions.append(edit,remove);
+                                                                                                                                                                                                                                                                                                                           item.append(title,info,category,expiry,actions);
+                                                                                                                                                                                                                                                                                                                               list.appendChild(item);
+                                                                                                                                                                                                                                                                                                                                 });
+                                                                                                                                                                                                                                                                                                                                 }
+
+                                                                                                                                                                                                                                                                                                                                 function editProduct(id){
+                                                                                                                                                                                                                                                                                                                                   const p = products.find(product=>product.id === id);
+                                                                                                                                                                                                                                                                                                                                     if(!p) return;
+
+                                                                                                                                                                                                                                                                                                                                       editingId = id;
+                                                                                                                                                                                                                                                                                                                                         document.getElementById("productName").value = p.name;
+                                                                                                                                                                                                                                                                                                                                           document.getElementById("productPrice").value = p.price;
+                                                                                                                                                                                                                                                                                                                                             document.getElementById("productQuantity").value = p.quantity;
+                                                                                                                                                                                                                                                                                                                                               document.getElementById("productCategory").value = p.category;
+                                                                                                                                                                                                                                                                                                                                                 document.getElementById("productExpiry").value = p.expiry || "";
+                                                                                                                                                                                                                                                                                                                                                   document.getElementById("saveProduct").textContent = "حفظ التعديلات";
+
+                                                                                                                                                                                                                                                                                                                                                     window.scrollTo({top:0,behavior:"smooth"});
+                                                                                                                                                                                                                                                                                                                                                     }
+
+                                                                                                                                                                                                                                                                                                                                                     function deleteProduct(id){
+                                                                                                                                                                                                                                                                                                                                                       if(!confirm("هل تريد حذف هذا المنتج؟")) return;
+                                                                                                                                                                                                                                                                                                                                                         products = products.filter(p=>p.id !== id);
+                                                                                                                                                                                                                                                                                                                                                           saveData();
+                                                                                                                                                                                                                                                                                                                                                             renderProducts();
+                                                                                                                                                                                                                                                                                                                                                             }
+
+                                                                                                                                                                                                                                                                                                                                                             function updateDashboard(){
+                                                                                                                                                                                                                                                                                                                                                               document.getElementById("totalProducts").textContent = products.length;
+
+                                                                                                                                                                                                                                                                                                                                                                 const totalStock = products.reduce((sum,p)=>sum + Number(p.quantity),0);
+                                                                                                                                                                                                                                                                                                                                                                   document.getElementById("totalStock").textContent = totalStock;
+
+                                                                                                                                                                                                                                                                                                                                                                     const out = products.filter(p=>Number(p.quantity) === 0).length;
+                                                                                                                                                                                                                                                                                                                                                                       document.getElementById("outProducts").textContent = out;
+
+                                                                                                                                                                                                                                                                                                                                                                         const value = products.reduce((sum,p)=>sum + p.price*p.quantity,0);
+                                                                                                                                                                                                                                                                                                                                                                           document.getElementById("stockValue").textContent =
+                                                                                                                                                                                                                                                                                                                                                                               value.toLocaleString("ar-DZ") + " دج";
+                                                                                                                                                                                                                                                                                                                                                                               }
+
+                                                                                                                                                                                                                                                                                                                                                                               function renderInventory(){
+                                                                                                                                                                                                                                                                                                                                                                                 const list = document.getElementById("inventoryList");
+                                                                                                                                                                                                                                                                                                                                                                                   list.innerHTML = "";
+
+                                                                                                                                                                                                                                                                                                                                                                                     if(!products.length){
+                                                                                                                                                                                                                                                                                                                                                                                         list.textContent = "لا توجد منتجات في المخزون.";
+                                                                                                                                                                                                                                                                                                                                                                                             return;
+                                                                                                                                                                                                                                                                                                                                                                                               }
+
+                                                                                                                                                                                                                                                                                                                                                                                                 products.forEach(p=>{
+                                                                                                                                                                                                                                                                                                                                                                                                     const div = document.createElement("div");
+                                                                                                                                                                                                                                                                                                                                                                                                         div.className = "product";
+                                                                                                                                                                                                                                                                                                                                                                                                             div.textContent = p.name + " — الكمية: " + p.quantity;
+                                                                                                                                                                                                                                                                                                                                                                                                                 list.appendChild(div);
+                                                                                                                                                                                                                                                                                                                                                                                                                   });
+                                                                                                                                                                                                                                                                                                                                                                                                                   }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                   function renderExpiry(){
+                                                                                                                                                                                                                                                                                                                                                                                                                     const list = document.getElementById("expiryList");
+                                                                                                                                                                                                                                                                                                                                                                                                                       list.innerHTML = "";
+
+                                                                                                                                                                                                                                                                                                                                                                                                                         const withExpiry = products.filter(p=>p.expiry);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                           if(!withExpiry.length){
+                                                                                                                                                                                                                                                                                                                                                                                                                               list.textContent = "لم يتم تسجيل تواريخ صلاحية للمنتجات.";
+                                                                                                                                                                                                                                                                                                                                                                                                                                   return;
+                                                                                                                                                                                                                                                                                                                                                                                                                                     }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                       withExpiry.forEach(p=>{
+                                                                                                                                                                                                                                                                                                                                                                                                                                           const div = document.createElement("div");
+                                                                                                                                                                                                                                                                                                                                                                                                                                               div.className = "product";
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                   const today = new Date();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                       today.setHours(0,0,0,0);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                           const expiryDate = new Date(p.expiry + "T00:00:00");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                               const title = document.createElement("h4");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                   title.textContent = p.name;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       const date = document.createElement("p");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                           date.textContent = "تاريخ الصلاحية: " + p.expiry;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                               const status = document.createElement("p");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   if(expiryDate < today){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         status.textContent = "🔴 منتهي الصلاحية";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   const days = Math.ceil((expiryDate-today)/86400000);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         status.textContent = days <= 30
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ? "🟠 تنتهي الصلاحية خلال " + days + " يوم"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         : "🟢 الصلاحية سارية";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 div.append(title,date,status);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     list.appendChild(div);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       function exportBackup(){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         const backup = {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             app: "Shop Manager",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 version: 1,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     createdAt: new Date().toISOString(),
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         products: products
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           };
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             const blob = new Blob(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 [JSON.stringify(backup,null,2)],
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     {type:"application/json"}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       );
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         const url = URL.createObjectURL(blob);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           const link = document.createElement("a");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             link.href = url;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               link.download = "shop-backup-" + new Date().toISOString().slice(0,10) + ".json";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 document.body.appendChild(link);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   link.click();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     link.remove();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       URL.revokeObjectURL(url);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         alert("تم تجهيز ملف النسخة الاحتياطية. احفظه في ذاكرة USB.");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         function importBackup(){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           const file = document.getElementById("backupFile").files[0];
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             if(!file){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 alert("اختر ملف النسخة الاحتياطية أولاً.");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     return;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         if(!confirm("سيتم استبدال بيانات المنتجات الحالية ببيانات النسخة. هل أنشأت نسخة من بياناتك الحالية؟")){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             return;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 const reader = new FileReader();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   reader.onload = function(){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       try{
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             const data = JSON.parse(reader.result);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   if(data.app !== "Shop Manager" || !Array.isArray(data.products)){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           throw new Error("invalid backup");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       const valid = data.products.every(p =>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               p && typeof p.id === "string" &&
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       typeof p.name === "string" &&
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               Number.isFinite(Number(p.price)) &&
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       Number.isFinite(Number(p.quantity))
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             );
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   if(!valid) throw new Error("invalid products");
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         products = data.products;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               saveData();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     clearForm();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           renderProducts();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 alert("تمت استعادة النسخة الاحتياطية بنجاح.");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     } catch(e){
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           alert("تعذر استعادة الملف. تأكد أنه نسخة احتياطية صحيحة.");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 };
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   reader.readAsText(file);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   loadData();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </script>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </body>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+
+                                                                                              
+                                                                                                    
+
+                                                                                                
+                                                                                                    
+                                                                                                    
+                                                                                                      
+                                                                                                        
+                                                                                                            
+
+                                                                                                            
+                                                                                                            
+                                                                                                                
+                                                                                                                    
+
+                                                                                                                    
+                                                                                                                      
+                                                                                                                            
+                                                                                                                            
+                                                                                                                          
+                                                                                                                            
+
+                                                                                                                          
+
+                                                                                                                            
+                                                                                                                        
+                                                                                                                        
+                                                                                                                            
+
+                                                                                                                            
+
+                                                                                                                              
+
+                                                                                                                                    
+
+                                                                                                                                
+                                                                                                                                          
+                                                                                                                                                
+                                                                                                                                                    
+
+                                                                                                                                                          
+                                                                                                                                                              
+                                                                                                                                                                      
+                                                                                                                                                                            
+
+                                                                                                                                                                          
+                                                                                                                                                                                    
+                                                                                                                                                                                      
+                                                                                                                                                                                            
+                                                                                                                                                                                                  
+                                                                                                                                                                                                          
+                                                                                                                                                                                                              
+                                                                                                                                                                                                                
+
+                                                                                                                                                                                                                      
+
+                                                                                                                                                                                                                      
+
+                                                                                                                                                                                                                        
+
+                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                              
+
+                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                                                      
+
+                                                                                                                                                                                                                                                                                          
+                                                                                                                                                                                                                                                                                                <
+                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                          
+
+                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                                                                                                                
+
+                                                                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                                                                                                                                                      
+
+                                                                                                                                                                                                                                                                                                                                                                          
+                                                                                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                                                                                                                                                                          
+
+                                                                                                                                                                                                                                                                                                                                                                                            
+
+                                                                                                                                                                                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                                    
+
+                                                                                                                                                                                                                                                                                                                                                                                                    
+
+                                                                                                                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                                                                                                                                                                                      
+
+                                                                                                                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                              
+
+                                                                                                                                                                                                                                                                                                                                                                                                      
