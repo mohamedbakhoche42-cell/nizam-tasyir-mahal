@@ -1,400 +1,203 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#176b4d">
-<title>مدير المحل | نظام تسيير المحلات التجارية</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدير المحل PRO</title>
 <style>
-:root{color-scheme:light;--brand:#176b4d;--brand-dark:#10543b;--act:#16845d;--act-soft:#e8f5ee;--bg:#f4f7f5;--card:#fff;--text:#20352b;--muted:#718078;--line:#e1eae4;--bad:#b93838;--bad-bg:#fff0ef;--gold:#e9b949;--shadow:0 8px 28px rgba(24,65,45,.07)}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Tahoma,Arial,sans-serif}body{background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
-header{background:linear-gradient(120deg,var(--brand-dark),var(--brand));color:#fff;padding:22px 28px 24px;box-shadow:0 4px 18px #124b3520}header h2{font-size:22px;font-weight:750}header p{font-size:13px;opacity:.86;margin-top:3px}
-.container{max-width:1440px;margin:0 auto;padding:24px 28px}.section-title{font-size:18px;margin:4px 0 14px;color:var(--text)}h3.section-title:first-child{display:none}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}.stat span{font-size:13px;color:var(--muted)}.stat h3{font-size:23px;color:var(--brand);margin-top:8px;font-weight:750}
-.menu{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.menu button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 8px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:7px;transition:.18s;box-shadow:0 2px 10px #163b2510}.menu button:hover{transform:translateY(-2px);border-color:#9ac9ae;background:#fafffb}.menu svg{width:25px;height:25px;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.menu button.active{background:var(--brand);color:white;border-color:var(--brand)}.menu button.active svg{stroke:#b9e6ca}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px;box-shadow:var(--shadow)}.panel h3{margin-bottom:14px;font-size:19px}.panel h4{font-size:15px}
-input,select{width:100%;padding:12px 14px;margin:6px 0;border:1px solid #dbe5de;border-radius:11px;font-size:14px;background:#fbfdfb;color:var(--text);min-height:45px}input:focus,select:focus{outline:3px solid #16845d20;border-color:var(--act)}.panel label,.panel p{color:var(--muted)}
-button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;font-size:14px;transition:background .15s,transform .15s}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.primary{background:var(--act);color:#fff;font-weight:700}.primary:hover{background:var(--brand-dark)}.danger{background:var(--bad);color:#fff}.secondary{background:#f2f7f3;border:1px solid var(--line);color:var(--text)}.actions,.product-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button,.product-actions button{flex:1}
-.product{border:1px solid var(--line);border-inline-start:4px solid var(--act);border-radius:12px;padding:14px;margin-top:10px;background:#fff}.product h4{margin-bottom:4px}.product p{font-size:13px}.product.warning{background:var(--bad-bg);border-color:#f0c4c1}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.status{background:var(--act-soft);color:var(--brand);border:1px solid #d2eadb;padding:13px 16px;border-radius:12px;margin-top:16px;font-size:13px}.status.error{background:var(--bad-bg);color:var(--bad);border-color:#f0c4c1}footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 10px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:650px;background:white}th,td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}th{background:#f1f7f3;color:var(--brand);font-weight:700}tr:last-child td{border-bottom:0}.muted{color:var(--muted);font-size:13px}.sale-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px}.cart-box{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfdfb}.cart-total{font-size:24px;color:var(--brand);font-weight:800}.empty{padding:22px;text-align:center;color:var(--muted);background:#f8fbf9;border-radius:12px;margin-top:10px}.status-line{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:#25a66a;display:inline-block}
-@media(max-width:1050px){.menu{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){header{padding:18px 16px} .container{padding:16px 12px}.menu{grid-template-columns:repeat(2,1fr)}.stats{gap:8px}.stat{padding:12px}.stat h3{font-size:18px}.panel{padding:15px}.sale-grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}
-@media print{body{background:#fff}.no-print,header,.container>h3,.menu,footer,#systemStatus{display:none!important}.container{padding:0;max-width:none}.panel{border:0;box-shadow:none;padding:0;margin:0}.invoice-paper{display:block!important}}
+:root{
+  --green:#087b55;
+  --dark:#07543e;
+  --light:#eaf6f0;
+  --bg:#f5f7f8;
+  --white:#fff;
+  --text:#20312b;
+  --muted:#84928c;
+  --border:#e7ece9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#fff;border-left:1px solid var(--border);
+  padding:22px 15px;position:fixed;right:0;top:0;bottom:0;
+  z-index:5;overflow:auto;
+}
+.logo{display:flex;align-items:center;gap:10px;padding:8px 7px 25px}
+.logo-icon{
+  background:var(--green);color:white;border-radius:12px;
+  width:43px;height:43px;display:grid;place-items:center;
+  font-size:23px;font-weight:bold
+}
+.logo h2{font-size:17px;margin:0;color:var(--dark)}
+.logo small{color:var(--muted);font-size:11px}
+.menu-title{font-size:11px;color:#a0aaa5;margin:15px 10px}
+.nav{
+  width:100%;border:0;background:transparent;text-align:right;
+  padding:13px 12px;border-radius:9px;margin:3px 0;
+  color:#61716a;font:14px Tahoma;cursor:pointer;
+  display:flex;align-items:center;gap:12px
+}
+.nav:hover,.nav.active{background:var(--light);color:var(--green);font-weight:bold}
+.nav span{font-size:18px;width:23px;text-align:center}
+.sidebar-bottom{
+  border-top:1px solid var(--border);margin-top:25px;padding-top:15px
+}
+.main{margin-right:245px;width:calc(100% - 245px);padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px}
+.topbar h1{font-size:23px;margin:0 0 7px}
+.topbar p{margin:0;color:var(--muted);font-size:13px}
+.profile{display:flex;align-items:center;gap:10px;background:white;padding:9px 13px;border-radius:12px;border:1px solid var(--border)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--light);color:var(--green);display:grid;place-items:center;font-weight:bold}
+.profile small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:white;padding:19px;border:1px solid var(--border);border-radius:13px}
+.card-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.card-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:10px;background:var(--light);font-size:20px}
+.number{font-size:25px;font-weight:bold;margin:17px 0 7px}
+.note{font-size:11px;color:var(--muted)}
+.section-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:20px}
+.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:20px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.panel-head h3{font-size:16px;margin:0}
+.panel-head small{color:var(--muted)}
+.chart{height:190px;display:flex;align-items:end;justify-content:space-around;gap:12px;border-bottom:1px solid var(--border);padding:10px 5px 0}
+.bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px;flex:1}
+.bar{width:65%;max-width:35px;border-radius:6px 6px 0 0;background:#9bd9bd}
+.bar.highlight{background:var(--green)}
+.bar-wrap small{font-size:10px;color:var(--muted);padding-bottom:7px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick{border:1px solid var(--border);border-radius:10px;padding:15px;background:#fff;text-align:right;cursor:pointer;font:13px Tahoma;color:var(--text)}
+.quick:hover{border-color:var(--green);background:var(--light)}
+.quick span{display:block;font-size:21px;margin-bottom:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:14px 10px;border-bottom:1px solid var(--border);font-size:12px}
+th{color:var(--muted);font-weight:normal;background:#fafcfb}
+.status{background:#e8f7ef;color:#168054;padding:5px 9px;border-radius:20px;font-size:10px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.page{display:none}
+.page.active{display:block}
+.action{background:var(--green);color:white;border:0;border-radius:8px;padding:10px 15px;font:12px Tahoma;cursor:pointer}
+.mobile-menu{display:none;border:0;background:white;padding:10px;border-radius:8px;font-size:20px}
+@media(max-width:900px){
+ .sidebar{width:205px}
+ .main{margin-right:205px;width:calc(100% - 205px);padding:20px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .section-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .sidebar{transform:translateX(100%);transition:.25s;width:245px;box-shadow:-5px 0 20px #0001}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin:0;width:100%;padding:15px}
+ .mobile-menu{display:block}
+ .topbar{gap:10px}
+ .topbar h1{font-size:18px}
+ .topbar p{font-size:11px}
+ .profile{padding:6px}
+ .profile div:last-child{display:none}
+ .cards{gap:9px}
+ .card{padding:13px}
+ .card-head{font-size:11px}
+ .card-icon{width:32px;height:32px;font-size:16px}
+ .number{font-size:20px}
+ .panel{padding:13px;overflow:hidden}
+ .table-scroll{overflow-x:auto}
+}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h2>🛒 نظام تسيير المحلات التجارية</h2>
-  <p>برنامج إدارة المنتجات والمخزون والمبيعات — يعمل بدون إنترنت</p>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="logo">
+  <div class="logo-icon">م</div>
+  <div><h2>مدير المحل PRO</h2><small>نظام إدارة المحلات التجارية</small></div>
+ </div>
+ <div class="menu-title">القائمة الرئيسية</div>
+ <button class="nav active" onclick="showPage('dashboard',this)"><span>▦</span> لوحة التحكم</button>
+ <button class="nav" onclick="showPage('sales',this)"><span>🛒</span> المبيعات</button>
+ <button class="nav" onclick="showPage('products',this)"><span>📦</span> المنتجات</button>
+ <button class="nav" onclick="showPage('purchases',this)"><span>🧾</span> المشتريات</button>
+ <button class="nav" onclick="showPage('stock',this)"><span>🏬</span> المخزون</button>
+ <button class="nav" onclick="showPage('expiry',this)"><span>⏳</span> تواريخ الصلاحية</button>
+ <div class="menu-title">الإدارة والتقارير</div>
+ <button class="nav" onclick="showPage('expenses',this)"><span>💳</span> المصاريف</button>
+ <button class="nav" onclick="showPage('reports',this)"><span>📊</span> التقارير</button>
+ <button class="nav" onclick="showPage('settings',this)"><span>⚙️</span> الإعدادات</button>
+ <div class="sidebar-bottom">
+  <button class="nav"><span>❓</span> المساعدة</button>
+ </div>
+</aside>
+<main class="main">
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+  <div><h1 id="pageTitle">لوحة التحكم</h1><p>مرحباً بك في نظام إدارة محلك</p></div>
+ </div>
+ <div class="profile"><div class="avatar">م</div><div><b style="font-size:12px">المدير</b><small>مسؤول النظام</small></div></div>
 </header>
 
-<main class="container">
-
-  <h3 class="section-title">لوحة التحكم</h3>
-
-  <div class="stats">
-    <div class="stat">
-      <span>💰 المبيعات اليومية</span>
-      <h3 id="todaySales">0 دج</h3>
-    </div>
-    <div class="stat">
-      <span>📦 عدد المنتجات</span>
-      <h3 id="totalProducts">0</h3>
-    </div>
-    <div class="stat">
-      <span>🛒 إجمالي المشتريات</span>
-      <h3 id="totalPurchases">0 دج</h3>
-    </div>
-    <div class="stat">
-      <span>📊 صافي الأرباح</span>
-      <h3 id="netProfit">0 دج</h3>
-    </div>
-    <div class="stat">
-      <span>📊 مجموع المخزون</span>
-      <h3 id="totalStock">0</h3>
-    </div>
-    <div class="stat">
-      <span>⚠️ منتجات نفدت</span>
-      <h3 id="outProducts">0</h3>
-    </div>
-    <div class="stat">
-      <span>🏷️ قيمة المخزون</span>
-      <h3 id="stockValue">0 دج</h3>
-    </div>
-    <div class="stat">
-      <span>💳 المصاريف</span>
-      <h3 id="totalExpenses">0 دج</h3>
-    </div>
+<section class="page active" id="dashboard">
+ <div class="cards">
+  <div class="card"><div class="card-head">مبيعات اليوم <div class="card-icon">💰</div></div><div class="number">0.00 دج</div><div class="note">إجمالي المبيعات اليومية</div></div>
+  <div class="card"><div class="card-head">عدد المنتجات <div class="card-icon">📦</div></div><div class="number">0</div><div class="note">منتج مسجل في النظام</div></div>
+  <div class="card"><div class="card-head">المشتريات <div class="card-icon">🛍️</div></div><div class="number">0.00 دج</div><div class="note">إجمالي المشتريات</div></div>
+  <div class="card"><div class="card-head">صافي الأرباح <div class="card-icon">📈</div></div><div class="number">0.00 دج</div><div class="note">الأرباح المسجلة</div></div>
+ </div>
+ <div class="section-grid">
+  <div class="panel">
+   <div class="panel-head"><h3>نظرة عامة على المبيعات</h3><small>آخر 7 أيام</small></div>
+   <div class="chart">
+    <div class="bar-wrap"><div class="bar" style="height:35%"></div><small>السبت</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:55%"></div><small>الأحد</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:42%"></div><small>الإثنين</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:75%"></div><small>الثلاثاء</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:48%"></div><small>الأربعاء</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:65%"></div><small>الخميس</small></div>
+    <div class="bar-wrap"><div class="bar highlight" style="height:30%"></div><small>اليوم</small></div>
+   </div>
   </div>
-
-  <h3 class="section-title">أقسام البرنامج</h3>
-
-  <div class="menu">
-    <button onclick="showSection('products')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg>المنتجات</button>
-    <button onclick="showSection('sales')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>المبيعات</button>
-    <button onclick="showSection('purchases')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h5l3 3v4h-8"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>المشتريات</button>
-    <button onclick="showSection('inventory')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10"/></svg>المخزون</button>
-    <button onclick="showSection('expiry')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v3l2 1"/></svg>الصلاحية</button>
-    <button onclick="showSection('expenses')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>المصاريف</button>
-    <button onclick="showSection('reports')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg>التقارير</button>
-    <button onclick="showSection('backup')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>النسخ الاحتياطي</button>
+  <div class="panel">
+   <div class="panel-head"><h3>اختصارات سريعة</h3></div>
+   <div class="quick-grid">
+    <button class="quick" onclick="showPage('sales')"><span>🛒</span>عملية بيع جديدة</button>
+    <button class="quick" onclick="showPage('products')"><span>➕</span>إضافة منتج</button>
+    <button class="quick" onclick="showPage('purchases')"><span>🧾</span>تسجيل مشتريات</button>
+    <button class="quick" onclick="showPage('reports')"><span>📊</span>عرض التقارير</button>
+   </div>
   </div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>آخر العمليات</h3><small>أحدث الحركات في المحل</small></div>
+  <div class="table-scroll"><table><thead><tr><th>العملية</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody><tr><td colspan="4" class="empty">لا توجد عمليات مسجلة حتى الآن</td></tr></tbody></table></div>
+ </div>
+</section>
 
-  <!-- المنتجات -->
-  <section id="products" class="panel hidden">
-    <h3>📦 إدارة المنتجات</h3>
-
-    <input id="productName" placeholder="اسم المنتج">
-    <input id="productBarcode" placeholder="الباركود (اختياري)">
-    <button class="secondary" style="width:100%" onclick="scanCamera(c => document.getElementById('productBarcode').value = c)">📷 مسح الباركود</button>
-    <div class="row">
-      <input id="productPrice" type="number" min="0" step="any" placeholder="سعر البيع (دج)">
-      <input id="productBuyPrice" type="number" min="0" step="any" placeholder="سعر الشراء (اختياري)">
-    </div>
-    <input id="productQuantity" type="number" min="0" placeholder="الكمية في المخزون">
-
-    <select id="productCategory">
-      <option value="مواد غذائية">مواد غذائية</option>
-      <option value="مشروبات">مشروبات</option>
-      <option value="منظفات">منظفات</option>
-      <option value="أخرى">أخرى</option>
-    </select>
-
-    <label style="font-size:13px;color:#64756c">تاريخ الصلاحية (اختياري):</label>
-    <input id="productExpiry" type="date">
-
-    <div class="actions">
-      <button class="primary" id="saveProduct" onclick="saveProduct()">إضافة المنتج</button>
-      <button class="secondary" onclick="clearForm()">تفريغ الحقول</button>
-    </div>
-
-    <hr>
-    <input id="searchProduct" placeholder="🔍 ابحث عن منتج..." oninput="renderProducts()">
-    <div id="productList"></div>
-  </section>
-
-  <!-- المبيعات -->
-  <section id="sales" class="panel hidden">
-    <h3>💰 نقطة البيع والفواتير</h3>
-    <div class="sale-grid">
-      <div>
-        <label>اختيار المنتج أو مسح الباركود</label>
-        <input id="saleBarcode" placeholder="اكتب الباركود ثم اضغط Enter" onkeydown="if(event.key==='Enter') pickByBarcode(this.value)">
-        <button class="secondary no-print" style="width:100%" onclick="scanCamera(pickByBarcode)">📷 مسح بالكاميرا</button>
-        <select id="saleProduct"></select>
-        <div class="row"><input id="saleQuantity" type="number" min="1" step="any" value="1" placeholder="الكمية"><button class="primary" onclick="addToCart()">إضافة إلى الفاتورة</button></div>
-        <p class="muted">يمكنك إضافة عدة منتجات إلى الفاتورة الواحدة.</p>
-      </div>
-      <div class="cart-box">
-        <h4>🧾 الفاتورة الحالية</h4>
-        <input id="customerName" placeholder="اسم الزبون (اختياري)">
-        <input id="customerPhone" placeholder="هاتف الزبون (اختياري)" inputmode="tel">
-        <div id="cartList" class="empty">لم تتم إضافة منتجات بعد.</div>
-        <hr><div style="display:flex;justify-content:space-between;align-items:center"><strong>الإجمالي</strong><span id="cartTotal" class="cart-total">0 دج</span></div>
-        <div class="actions no-print"><button class="secondary" onclick="clearCart()">تفريغ الفاتورة</button><button class="primary" onclick="checkout()">تأكيد البيع وإنشاء الفاتورة</button></div>
-      </div>
-    </div>
-    <hr>
-    <h4>سجل الفواتير والمبيعات</h4>
-    <input id="searchInvoice" placeholder="ابحث برقم الفاتورة أو اسم الزبون..." oninput="renderSales()">
-    <div id="salesList"></div>
-  </section>
-
-  <!-- المشتريات -->
-  <section id="purchases" class="panel hidden">
-    <h3>🛒 تسجيل المشتريات</h3>
-
-    <select id="purchaseProduct"></select>
-    <div class="row">
-      <input id="purchaseQuantity" type="number" min="1" placeholder="الكمية المشتراة">
-      <input id="purchaseUnitCost" type="number" min="0" step="any" placeholder="سعر الشراء للوحدة">
-    </div>
-
-    <button class="primary" style="width:100%" onclick="savePurchase()">إضافة للمخزون وتسجيل الشراء</button>
-
-    <hr>
-    <h4>سجل المشتريات</h4>
-    <div id="purchasesList"></div>
-  </section>
-
-  <!-- المصاريف -->
-  <section id="expenses" class="panel hidden">
-    <h3>💳 تسجيل المصاريف</h3>
-
-    <input id="expenseTitle" placeholder="بيان المصروف (كراء، كهرباء، نقل...)">
-    <input id="expenseAmount" type="number" min="1" step="any" placeholder="المبلغ (دج)">
-
-    <button class="primary" style="width:100%" onclick="saveExpense()">إضافة المصروف</button>
-
-    <hr>
-    <h4>سجل المصاريف</h4>
-    <div id="expensesList"></div>
-  </section>
-
-  <!-- المخزون -->
-  <section id="inventory" class="panel hidden">
-    <h3>🏬 المخزون الحالي</h3>
-    <div id="inventoryList"></div>
-  </section>
-
-  <!-- الصلاحية -->
-  <section id="expiry" class="panel hidden">
-    <h3>⏳ متابعة صلاحية المنتجات</h3>
-    <div id="expiryList"></div>
-  </section>
-
-  <!-- التقارير -->
-  <section id="reports" class="panel hidden">
-    <h3>📈 التقارير المالية</h3>
-    <div id="reportsContent"></div>
-  </section>
-
-  <!-- النسخ الاحتياطي -->
-  <section id="backup" class="panel hidden">
-    <h3>💾 النسخ الاحتياطي للبيانات</h3>
-    <p style="font-size:13px;margin:12px 0">
-      أنشئ نسخة احتياطية شاملة (المنتجات + المبيعات + المشتريات + المصاريف) واحفظها في ذاكرة USB لحماية بيانات محلك.
-    </p>
-
-    <button class="primary" style="width:100%" onclick="exportBackup()">
-      إنشاء نسخة احتياطية
-    </button>
-
-    <hr>
-
-    <p style="font-size:13px">استعادة البيانات من نسخة محفوظة:</p>
-    <input type="file" id="backupFile" accept=".json,application/json">
-    <button class="secondary" style="width:100%" onclick="importBackup()">
-      استعادة النسخة الاحتياطية
-    </button>
-
-    <div class="status">
-      تنبيه: احتفظ بنسخة احتياطية على ذاكرة USB بانتظام.
-    </div>
-  </section>
-
-  <div class="status" id="systemStatus">
-    🟢 البرنامج جاهز للعمل محليًا دون إنترنت.
-  </div>
-
+<section class="page" id="sales"><div class="panel"><div class="panel-head"><h3>إدارة المبيعات</h3><button class="action">بيع جديد</button></div><div class="empty">ستكون هنا شاشة الكاشير وسلة المشتريات وإصدار الفواتير.</div></div></section>
+<section class="page" id="products"><div class="panel"><div class="panel-head"><h3>إدارة المنتجات</h3><button class="action">إضافة منتج +</button></div><div class="empty">ستكون هنا قائمة المنتجات والباركود والأسعار والكميات.</div></div></section>
+<section class="page" id="purchases"><div class="panel"><div class="panel-head"><h3>إدارة المشتريات</h3><button class="action">إضافة مشتريات</button></div><div class="empty">إدارة المشتريات والموردين.</div></div></section>
+<section class="page" id="stock"><div class="panel"><h3>إدارة المخزون</h3><div class="empty">متابعة الكميات وحركة المخزون.</div></div></section>
+<section class="page" id="expiry"><div class="panel"><h3>تواريخ الصلاحية</h3><div class="empty">متابعة المنتجات القريبة من انتهاء الصلاحية.</div></div></section>
+<section class="page" id="expenses"><div class="panel"><h3>المصاريف</h3><div class="empty">تسجيل ومتابعة مصاريف المحل.</div></div></section>
+<section class="page" id="reports"><div class="panel"><h3>التقارير</h3><div class="empty">تقارير المبيعات والأرباح والمخزون.</div></div></section>
+<section class="page" id="settings"><div class="panel"><h3>الإعدادات</h3><div class="empty">إعدادات المحل والنسخ الاحتياطي والحماية.</div></div></section>
 </main>
-
-<footer>
-  © 2027 - نظام تسيير المحلات التجارية
-</footer>
-
+</div>
 <script>
-const STORAGE_KEY = "shop_manager_data_v2";
-const OLD_PRODUCTS_KEY = "shop_manager_products_v1";
-
-let db = {
-  products: [],
-  sales: [],
-  purchases: [],
-  expenses: [],
-  invoices: []
-};
-
-let editingId = null;
-
-function loadData() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && typeof saved === "object") {
-      db.products = Array.isArray(saved.products) ? saved.products : [];
-      db.sales = Array.isArray(saved.sales) ? saved.sales : [];
-      db.purchases = Array.isArray(saved.purchases) ? saved.purchases : [];
-      db.expenses = Array.isArray(saved.expenses) ? saved.expenses : [];
-      db.invoices = Array.isArray(saved.invoices) ? saved.invoices : [];
-    } else {
-      // ترحيل بيانات النسخة القديمة تلقائياً
-      const oldProducts = JSON.parse(localStorage.getItem(OLD_PRODUCTS_KEY)) || [];
-      if (Array.isArray(oldProducts)) db.products = oldProducts;
-    }
-  } catch (e) {
-    db = { products: [], sales: [], purchases: [], expenses: [], invoices: [] };
-  }
-  normalizeProducts();
-  // تحويل مبيعات الإصدارات السابقة إلى فواتير منفردة دون حذف أي سجل قديم.
-  if (!db.invoices.length && db.sales.length) {
-    db.invoices = db.sales.map(s => ({
-      id: String(s.id || Date.now()),
-      invoiceNo: s.invoiceNo || ("OLD-" + String(s.id || Date.now())),
-      customerName: s.customerName || "",
-      customerPhone: s.customerPhone || "",
-      date: s.date || today(),
-      items: [{ productId: s.productId, productName: s.productName, price: Number(s.price)||0,
-        buyPrice: Number(s.buyPrice)||0, quantity: Number(s.quantity)||0, total: Number(s.total)||0 }],
-      total: Number(s.total)||0
-    }));
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
-  }
-  updateDashboard();
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ if(button)button.classList.add('active');
+ const titles={dashboard:'لوحة التحكم',sales:'المبيعات',products:'المنتجات',purchases:'المشتريات',stock:'المخزون',expiry:'تواريخ الصلاحية',expenses:'المصاريف',reports:'التقارير',settings:'الإعدادات'};
+ document.getElementById('pageTitle').textContent=titles[id];
+ document.getElementById('sidebar').classList.remove('open');
 }
-
-function normalizeProducts() {
-  db.products = db.products.map(p => ({
-    id: String(p.id || Date.now() + Math.random().toString(16).slice(2)),
-    name: String(p.name || ""),
-    price: Number(p.price) || 0,
-    buyPrice: Number(p.buyPrice) || 0,
-    quantity: Number(p.quantity) || 0,
-    category: p.category || "أخرى",
-    expiry: p.expiry || "",
-    barcode: String(p.barcode || "")
-  }));
-}
-
-function saveData() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    updateDashboard();
-    const status = document.getElementById("systemStatus");
-    if (status) { status.className = "status"; status.textContent = "🟢 تم حفظ البيانات محليًا على هذا الجهاز."; }
-    return true;
-  } catch (e) {
-    const status = document.getElementById("systemStatus");
-    if (status) { status.className = "status error"; status.textContent = "تعذر حفظ البيانات. صدّر نسخة احتياطية فورًا وتحقق من مساحة المتصفح."; }
-    alert("تعذر حفظ البيانات في المتصفح. أنشئ نسخة احتياطية وتحقق من مساحة التخزين.");
-    return false;
-  }
-}
-
-function formatDZ(num) {
-  return (Number(num) || 0).toLocaleString("ar-DZ") + " دج";
-}
-
-function showSection(id) {
-  document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
-  const section = document.getElementById(id);
-  if (section) section.classList.remove("hidden");
-  document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("active", b.getAttribute("onclick").includes("'" + id + "'")));
-
-  if (id === "products") renderProducts();
-  if (id === "sales") { renderSaleProductOptions(); renderSales(); }
-  if (id === "purchases") { renderPurchaseProductOptions(); renderPurchases(); }
-  if (id === "expenses") renderExpenses();
-  if (id === "inventory") renderInventory();
-  if (id === "expiry") renderExpiry();
-  if (id === "reports") renderReports();
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function clearForm() {
-  document.getElementById("productBarcode").value = "";
-  document.getElementById("productName").value = "";
-  document.getElementById("productPrice").value = "";
-  document.getElementById("productBuyPrice").value = "";
-  document.getElementById("productQuantity").value = "";
-  document.getElementById("productCategory").value = "مواد غذائية";
-  document.getElementById("productExpiry").value = "";
-  editingId = null;
-  document.getElementById("saveProduct").textContent = "إضافة المنتج";
-}
-
-function saveProduct() {
-  const name = document.getElementById("productName").value.trim();
-  const price = Number(document.getElementById("productPrice").value);
-  const buyPriceVal = document.getElementById("productBuyPrice").value;
-  const buyPrice = buyPriceVal === "" ? 0 : Number(buyPriceVal);
-  const quantity = Number(document.getElementById("productQuantity").value);
-  const category = document.getElementById("productCategory").value;
-  const expiry = document.getElementById("productExpiry").value;
-  const barcode = document.getElementById("productBarcode").value.trim();
-  if (barcode && db.products.some(p => p.barcode === barcode && p.id !== editingId)) {
-    alert("هذا الباركود مسجل لمنتج آخر.");
-    return;
-  }
-
-  if (!name || document.getElementById("productPrice").value === "" ||
-      document.getElementById("productQuantity").value === "" ||
-      !Number.isFinite(price) || !Number.isFinite(quantity) ||
-      !Number.isFinite(buyPrice) || price < 0 || quantity < 0 || buyPrice < 0) {
-    alert("يرجى إدخال اسم المنتج والسعر والكمية بشكل صحيح.");
-    return;
-  }
-
-  if (editingId !== null) {
-    const product = db.products.find(p => p.id === editingId);
-    if (product) {
-      product.name = name;
-      product.price = price;
-      product.buyPrice = buyPrice;
-      product.quantity = quantity;
-      product.category = category;
-      product.expiry = expiry;
-      product.barcode = barcode;
-    }
-  } else {
-    db.products.push({
-      id: Date.now().toString() + Math.random().toString(16).slice(2),
-      name, price, buyPrice, quantity, category, expiry, barcode
-    });
-  }
-
-  saveData();
-  clearForm();
-  renderProducts();
-  document.getElementById("systemStatus").textContent = "🟢 تم حفظ بيانات المنتج على الجهاز.";
-}
-
-function renderProducts() {
-  const list = document.getElementById("productList");
-  const search = document.getElementById("searchProduct").value.trim().toLowerCase();
-  list.innerHTML = "";
-
-  const filtered = db.products.filter(p => p.name.toLowerCase().includes(search));
-  if (!filtered.length) {
-    list.innerHTML = "<p style='padding:15px;text-align:center'>لا توجد منتجات.</p>";
-    return;
-  }
-
-  filtered.forEach(p => {
-    const item = document.createElement("div");
-    item.className = "product";
-
-    const title = document.createEle
+</script>
+</body>
+</html>
