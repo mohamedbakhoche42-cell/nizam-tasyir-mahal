@@ -465,7 +465,7 @@ function saveSale() {
     buyPrice: product.buyPrice || 0,
     quantity: qty,
     total,
-    date: new Date().toISOString().slice(0, 10)
+    date: today()
   });
 
   saveData();
@@ -485,7 +485,7 @@ function renderSales() {
   db.sales.forEach(s => {
     const div = document.createElement("div");
     div.className = "product";
-    div.innerHTML = `<h4>${s.productName}</h4>
+    div.innerHTML = `<h4>${esc(s.productName)}</h4>
       <p>الكمية: ${s.quantity} × ${s.price} دج = <strong>${formatDZ(s.total)}</strong></p>
       <p>التاريخ: ${s.date}</p>`;
     const btn = document.createElement("button");
@@ -549,7 +549,7 @@ function savePurchase() {
     quantity: qty,
     unitCost,
     total,
-    date: new Date().toISOString().slice(0, 10)
+    date: today()
   });
 
   saveData();
@@ -570,7 +570,7 @@ function renderPurchases() {
   db.purchases.forEach(p => {
     const div = document.createElement("div");
     div.className = "product";
-    div.innerHTML = `<h4>${p.productName}</h4>
+    div.innerHTML = `<h4>${esc(p.productName)}</h4>
       <p>الكمية: ${p.quantity} × ${p.unitCost} دج = <strong>${formatDZ(p.total)}</strong></p>
       <p>التاريخ: ${p.date}</p>`;
     list.appendChild(div);
@@ -580,4 +580,128 @@ function renderPurchases() {
 /* ================= المصاريف ================= */
 function saveExpense() {
   const title = document.getElementById("expenseTitle").value.trim();
-  const amount = Number(document.getElementById("e
+  const amount = Number(document.getElementById("expenseAmount").value);
+  if (!title || !Number.isFinite(amount) || amount <= 0) return alert("أدخل بيان المصروف والمبلغ بشكل صحيح.");
+  db.expenses.unshift({ id: Date.now().toString(), title, amount, date: today() });
+  saveData();
+  document.getElementById("expenseTitle").value = "";
+  document.getElementById("expenseAmount").value = "";
+  renderExpenses();
+}
+
+function renderExpenses() {
+  const list = document.getElementById("expensesList");
+  list.innerHTML = db.expenses.length ? "" : "<p style='padding:10px'>لا توجد مصاريف مسجلة.</p>";
+  db.expenses.forEach(x => {
+    const div = document.createElement("div");
+    div.className = "product";
+    div.innerHTML = `<h4>${esc(x.title)}</h4><p>${formatDZ(x.amount)} — ${x.date}</p>`;
+    const btn = document.createElement("button");
+    btn.className = "danger";
+    btn.textContent = "حذف";
+    btn.onclick = () => {
+      if (!confirm("حذف هذا المصروف؟")) return;
+      db.expenses = db.expenses.filter(e => e.id !== x.id);
+      saveData();
+      renderExpenses();
+    };
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+/* ================= المخزون والصلاحية والتقارير ================= */
+function card(title, text, warn) {
+  return `<div class="product${warn ? " warning" : ""}"><h4>${esc(title)}</h4><p>${esc(text)}</p></div>`;
+}
+
+function renderInventory() {
+  document.getElementById("inventoryList").innerHTML = db.products.map(p =>
+    card(p.name, `الكمية: ${p.quantity} | القيمة بسعر الشراء: ${formatDZ(p.quantity * p.buyPrice)}`, p.quantity <= 0)
+  ).join("") || "<p>لا توجد منتجات.</p>";
+}
+
+function renderExpiry() {
+  const now = new Date(today());
+  document.getElementById("expiryList").innerHTML = db.products.filter(p => p.expiry)
+    .sort((a, b) => a.expiry.localeCompare(b.expiry))
+    .map(p => {
+      const days = Math.round((new Date(p.expiry) - now) / 86400000);
+      const text = days < 0 ? "منتهي الصلاحية" : days === 0 ? "ينتهي اليوم" : `متبقي ${days} يوم`;
+      return card(p.name, `${p.expiry} — ${text} | الكمية: ${p.quantity}`, days <= 30);
+    }).join("") || "<p>لا توجد منتجات بتاريخ صلاحية.</p>";
+}
+
+function sum(arr, f) { return arr.reduce((t, x) => t + (Number(f(x)) || 0), 0); }
+
+function totals() {
+  const sales = sum(db.sales, s => s.total);
+  const cost = sum(db.sales, s => s.buyPrice * s.quantity);
+  const expenses = sum(db.expenses, x => x.amount);
+  return { sales, cost, expenses, purchases: sum(db.purchases, p => p.total), net: sales - cost - expenses };
+}
+
+function renderReports() {
+  const t = totals();
+  document.getElementById("reportsContent").innerHTML = [
+    ["إجمالي المبيعات", t.sales], ["تكلفة السلع المباعة", t.cost],
+    ["المصاريف", t.expenses], ["صافي الأرباح", t.net], ["إجمالي المشتريات", t.purchases]
+  ].map(([k, v]) => card(k, formatDZ(v))).join("");
+}
+
+function updateDashboard() {
+  const t = totals();
+  const set = (id, v) => document.getElementById(id).textContent = v;
+  set("todaySales", formatDZ(sum(db.sales.filter(s => s.date === today()), s => s.total)));
+  set("totalProducts", db.products.length);
+  set("totalPurchases", formatDZ(t.purchases));
+  set("netProfit", formatDZ(t.net));
+  set("totalStock", sum(db.products, p => p.quantity));
+  set("outProducts", db.products.filter(p => p.quantity <= 0).length);
+  set("stockValue", formatDZ(sum(db.products, p => p.quantity * p.buyPrice)));
+  set("totalExpenses", formatDZ(t.expenses));
+}
+
+/* ================= النسخ الاحتياطي ================= */
+function exportBackup() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: "application/json" }));
+  a.download = `shop-backup-${today()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function importBackup() {
+  const file = document.getElementById("backupFile").files[0];
+  if (!file) return alert("اختر ملف النسخة الاحتياطية أولاً.");
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const keys = ["products", "sales", "purchases", "expenses"];
+      if (!keys.every(k => Array.isArray(data[k]))) throw new Error();
+      if (!confirm("ستحل هذه النسخة محل البيانات الحالية. هل تريد المتابعة؟")) return;
+      db = { products: data.products, sales: data.sales, purchases: data.purchases, expenses: data.expenses };
+      normalizeProducts();
+      saveData();
+      alert("تمت استعادة البيانات.");
+    } catch (e) {
+      alert("الملف غير صالح.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function today() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+}
+
+loadData();
+</script>
+</body>
+</html>
